@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareerHub — биржа вакансий и резюме</title>
+<style>
+:root{--red:#e34b4b;--dark:#202b3c;--muted:#718096;--bg:#f5f7fb;--line:#e5eaf1}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px max(4%,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.brand{font-size:23px;font-weight:800;color:var(--dark)}.brand span{color:var(--red)}nav{display:flex;gap:7px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--red);color:#fff;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(.94)}button.secondary{background:#eef1f6;color:var(--dark)}button.danger{background:#b93e49}button:disabled{opacity:.5;cursor:not-allowed}
+main{max-width:1180px;width:92%;margin:28px auto 60px}.hero{padding:35px;border-radius:18px;background:#fff;border:1px solid var(--line);margin-bottom:22px}.hero h1{font-size:clamp(27px,4vw,42px);margin:0 0 12px}.hero p,.muted{color:var(--muted);line-height:1.5}
+.panel,.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}.card{margin:0;padding:19px}.card h3{margin:0 0 9px}.meta{font-size:14px;color:var(--muted);line-height:1.6}.salary{font-weight:700;color:#25815a;margin:12px 0}
+input,textarea,select{display:block;width:100%;padding:12px;border:1px solid #cbd3df;border-radius:8px;margin:7px 0 15px;font:inherit;background:#fff}
+textarea{min-height:100px;resize:vertical}label{font-size:14px;font-weight:700}form{max-width:720px}.hidden{display:none!important}.status{margin:12px 0;white-space:pre-wrap;color:#b33}.success{color:#25815a}.pill{display:inline-block;padding:5px 9px;background:#fceeee;color:#bd4141;border-radius:30px;font-size:12px}
+.detail{line-height:1.7;white-space:pre-wrap}.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.empty{padding:32px;text-align:center;background:#fff;border:1px dashed #cbd3df;border-radius:14px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:650px){header{position:static}.hero{padding:23px}.panel{padding:17px}nav{width:100%}nav button{flex:1}.toolbar{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="brand">Career<span>Hub</span></div><nav id="nav"></nav></header>
+<main>
+<section id="authView" class="panel hidden">
+  <div class="toolbar"><h2 id="authTitle">Вход</h2><button class="secondary" id="switchAuth">Регистрация</button></div>
+  <form id="authForm"><div id="nameField" class="hidden"><label>Имя</label><input id="authName" minlength="2"></div>
+  <label>Email</label><input id="authEmail" type="email" required>
+  <label>Пароль</label><input id="authPassword" type="password" minlength="8" required>
+  <button id="authSubmit">Войти</button><div id="authStatus" class="status"></div></form>
+</section>
+<section id="homeView">
+  <div class="hero"><h1>Найди работу, которая подходит именно тебе</h1><p>Актуальные вакансии, удобное размещение резюме и быстрые отклики в одном месте.</p><button id="heroVacancies">Смотреть вакансии</button></div>
+  <section class="panel"><div class="toolbar"><div><h2>Поиск вакансий</h2><p class="muted">Найди подходящее предложение по должности, компании или городу.</p></div></div>
+  <form id="searchForm"><label>Поиск</label><input id="searchQuery" placeholder="Например, Python-разработчик или Астана"><button>Найти</button><button type="button" class="secondary" id="clearSearch">Сбросить</button></form></section>
+  <div class="toolbar"><h2>Свежие вакансии</h2><button class="secondary" id="reloadVacancies">Обновить</button></div><div id="vacancyList" class="grid"></div><div id="homeStatus" class="status"></div>
+</section>
+<section id="vacancyView" class="panel hidden"><button class="secondary" id="backHome">← К вакансиям</button><div id="vacancyDetail"></div></section>
+<section id="vacancyFormView" class="panel hidden"><h2 id="vacancyFormTitle">Добавить вакансию</h2><form id="vacancyForm">
+<label>Название должности *</label><input name="title" required maxlength="160">
+<label>Компания *</label><input name="company" required maxlength="160">
+<label>Город *</label><input name="city" required>
+<label>Зарплата в тенге</label><input name="salary" type="number" min="0">
+<label>Тип занятости</label><select name="employment"><option>Полная занятость</option><option>Частичная занятость</option><option>Удалённая работа</option><option>Стажировка</option></select>
+<label>Описание *</label><textarea name="description" required></textarea><label>Требования</label><textarea name="requirements"></textarea>
+<button>Сохранить</button><button type="button" class="secondary" id="cancelVacancy">Отмена</button><div id="vacancyFormStatus" class="status"></div></form></section>
+<section id="resumeView" class="panel hidden"><div class="toolbar"><h2>Мои резюме</h2><button id="newResume">＋ Создать резюме</button></div><div id="resumeList" class="grid"></div><div id="resumeStatus" class="status"></div></section>
+<section id="resumeFormView" class="panel hidden"><h2 id="resumeFormTitle">Новое резюме</h2><form id="resumeForm">
+<label>Желаемая должность *</label><input name="profession" required>
+<label>Опыт работы *</label><input name="experience" required placeholder="Например, 2 года">
+<label>Город *</label><input name="city" required>
+<label>Желаемая зарплата в тенге</label><input name="desiredSalary" type="number" min="0">
+<label>Навыки *</label><textarea name="skills" required></textarea><label>О себе</label><textarea name="about"></textarea>
+<button>Сохранить резюме</button><button type="button" class="secondary" id="cancelResume">Отмена</button><div id="resumeFormStatus" class="status"></div></form></section>
+<section id="applicationsView" class="panel hidden"><h2>Отклики</h2><div id="applicationsList"></div><div id="applicationsStatus" class="status"></div></section>
+<section id="adminView" class="panel hidden"><h2>Панель администратора</h2><p class="muted">Администратор может просматривать и удалять все вакансии и резюме через API. Управление ролями выполняется в базе данных.</p><div id="adminContent"></div></section>
+</main><footer>CareerHub · Биржа вакансий и резюме</footer>
+<script>
+const $=id=>document.getElementById(id);
+let token=localStorage.getItem('jh_token')||'', me=JSON.parse(localStorage.getItem('jh_user')||'null');
+let authMode='login', editingVacancy=null, editingResume=null, currentVacancy=null;
+const views=['homeView','authView','vacancyView','vacancyFormView','resumeView','resumeFormView','applicationsView','adminView'];
+function show(id){views.forEach(v=>$(v).classList.toggle('hidden',v!==id));}
+function message(id,text,ok=false){$(id).textContent=text;$(id).classList.toggle('success',ok);}
+async function api(url,options={}){const headers={'Content-Type':'application/json',...(options.headers||{})};if(token)headers.Authorization='Bearer '+token;const r=await fetch('/api'+url,{...options,headers});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'Ошибка запроса');return data;}
+function nav(){const items=[['Вакансии',()=>{show('homeView');loadVacancies();}],...(me?[['Разместить вакансию',()=>openVacancyForm()],['Мои резюме',loadResumes],['Отклики',loadApplications]]:[]),...(me?.role==='admin'?[['Администрирование',loadAdmin]]:[]),...(me?[['Выйти',logout]]:[['Войти',()=>openAuth('login')],['Регистрация',()=>openAuth('register')]])];$('nav').replaceChildren(...items.map(([label,fn])=>{const b=document.createElement('button');b.textContent=label;b.className='secondary';b.onclick=fn;return b;}));}
+function logout(){token='';me=null;localStorage.removeItem('jh_token');localStorage.removeItem('jh_user');nav();show('homeView');}
+function openAuth(mode){authMode=mode;$('authTitle').textContent=mode==='login'?'Вход':'Регистрация';$('authSubmit').textContent=mode==='login'?'Войти':'Создать аккаунт';$('nameField').classList.toggle('hidden',mode!=='register');$('switchAuth').textContent=mode==='login'?'Регистрация':'Вход';message('authStatus','');show('authView');}
+$('switchAuth').onclick=()=>openAuth(authMode==='login'?'register':'login');
+$('authForm').onsubmit=async e=>{e.preventDefault();try{const data=await api('/auth/'+(authMode==='login'?'login':'register'),{method:'POST',body:JSON.stringify({name:$('authName').value,email:$('authEmail').value,password:$('authPassword').value})});token=data.token;me=data.user;localStorage.setItem('jh_token',token);localStorage.setItem('jh_user',JSON.stringify(me));nav();show('homeView');loadVacancies();}catch(err){message('authStatus',err.message);}};
+function formatSalary(n){return n?Number(n).toLocaleString('ru-RU')+' ₸':'Зарплата не указана';}
+async function loadVacancies(q=''){message('homeStatus','Загрузка вакансий...');try{const data=await api('/vacancies'+(q?'?q='+encodeURIComponent(q):''));const list=$('vacancyList');list.replaceChildren();if(!data.length){list.innerHTML='<div class="empty">Пока нет подходящих вакансий.</div>';}data.forEach(v=>{const c=document.createElement('article');c.className='card';const h=document.createElement('h3');h.textContent=v.title;const company=document.createElement('div');company.className='meta';company.textContent=v.company+' · '+v.city;const salary=document.createElement('div');salary.className='salary';salary.textContent=formatSalary(v.salary);const type=document.createElement('span');type.className='pill';type.textContent=v.employment;c.append(h,company,salary,type);const b=document.createElement('button');b.textContent='Подробнее';b.style.marginTop='14px';b.onclick=()=>openVacancy(v.id);c.append(b);list.append(c);});message('homeStatus','',true);}catch(err){message('homeStatus',err.message);}}
+$('searchForm').onsubmit=e=>{e.preventDefault();loadVacancies($('searchQuery').value.trim());};$('clearSearch').onclick=()=>{$('searchQuery').value='';loadVacancies();};$('reloadVacancies').onclick=()=>loadVacancies();$('heroVacancies').onclick=()=>$('searchQuery').focus();
+async function openVacancy(id){try{const v=await api('/vacancies/'+id);currentVacancy=v;const d=$('vacancyDetail');d.replaceChildren();const h=document.createElement('h2');h.textContent=v.title;const p=document.createElement('p');p.className='meta';p.textContent=v.company+' · '+v.city+' · '+v.employment;const sal=document.createElement('h3');sal.className='salary';sal.textContent=formatSalary(v.salary);const desc=document.createElement('p');desc.className='detail';desc.textContent=v.description;const req=document.createElement('p');req.className='detail';req.textContent='Требования: '+(v.requirements||'Не указаны');d.append(h,p,sal,desc,req);if(me){const actions=document.createElement('div');actions.className='row-actions';const apply=document.createElement('button');apply.textContent='Откликнуться';apply.onclick=()=>applyTo(v.id);actions.append(apply);if(me.id===v.userId||me.role==='admin'){const edit=document.createElement('button');edit.className='secondary';edit.textContent='Редактировать';edit.onclick=()=>openVacancyForm(v);const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=()=>deleteVacancy(v.id);actions.append(edit,del);}d.append(actions);}show('vacancyView');}catch(err){alert(err.message);}}
+$('backHome').onclick=()=>{show('homeView');loadVacancies();};
+function openVacancyForm(v=null){if(!me){openAuth('login');return;}editingVacancy=v?.id||null;$('vacancyFormTitle').textContent=v?'Редактировать вакансию':'Добавить вакансию';$('vacancyForm').reset();if(v)Object.entries(v).forEach(([k,val])=>{const field=$('vacancyForm').elements[k];if(field)field.value=val??'';});message('vacancyFormStatus','');show('vacancyFormView');}
+$('vacancyForm').onsubmit=async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target).entries());try{await api('/vacancies'+(editingVacancy?'/'+editingVacancy:''),{method:editingVacancy?'PUT':'POST',body:JSON.stringify(body)});show('homeView');loadVacancies();}catch(err){message('vacancyFormStatus',err.message);}};
+$('cancelVacancy').onclick=()=>show('homeView');
+async function deleteVacancy(id){if(!confirm('Удалить вакансию?'))return;try{await api('/vacancies/'+id,{method:'DELETE'});show('homeView');loadVacancies();}catch(err){alert(err.message);}}
+async function applyTo(vacancyId){try{const resumes=await api('/resumes');if(!resumes.length){alert('Сначала создайте резюме в разделе «Мои резюме».');return;}const resumeId=Number(prompt('Введите ID резюме для отклика:\n'+resumes.map(r=>r.id+' — '+r.profession).join('\n')));if(!resumeId)return;await api('/applications',{method:'POST',body:JSON.stringify({vacancyId,resumeId})});alert('Отклик отправлен');}catch(err){alert(err.message);}}
+async function loadResumes(){if(!me){openAuth('login');return;}show('resumeView');message('resumeStatus','Загрузка...');try{const data=await api('/resumes');const list=$('resumeList');list.replaceChildren();if(!data.length)list.innerHTML='<div class="empty">У вас пока нет резюме.</div>';data.forEach(r=>{const c=document.createElement('article');c.className='card';const h=document.createElement('h3');h.textContent=r.profession;const p=document.createElement('p');p.className='meta';p.textContent=r.city+' · '+r.experience;const s=document.createElement('p');s.className='salary';s.textContent=formatSalary(r.desiredSalary);const edit=document.createElement('button');edit.className='secondary';edit.textContent='Изменить';edit.onclick=()=>openResumeForm(r);const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=()=>deleteResume(r.id);c.append(h,p,s,edit,del);list.append(c);});message('resumeStatus','',true);}catch(err){message('resumeStatus',err.message);}}
+$('newResume').onclick=()=>openResumeForm();function openResumeForm(r=null){editingResume=r?.id||null;$('resumeFormTitle').textContent=r?'Редактировать резюме':'Новое резюме';$('resumeForm').reset();if(r)Object.entries(r).forEach(([k,v])=>{const f=$('resumeForm').elements[k];if(f)f.value=v??'';});message('resumeFormStatus','');show('resumeFormView');}
+$('resumeForm').onsubmit=async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target).entries());try{await api('/resumes'+(editingResume?'/'+editingResume:''),{method:editingResume?'PUT':'POST',body:JSON.stringify(body)});loadResumes();}catch(err){message('resumeFormStatus',err.message);}};
+$('cancelResume').onclick=loadResumes;async function deleteResume(id){if(!confirm('Удалить резюме?'))return;try{await api('/resumes/'+id,{method:'DELETE'});loadResumes();}catch(err){alert(err.message);}}
+async function loadApplications(){if(!me){openAuth('login');return;}show('applicationsView');message('applicationsStatus','Загрузка...');try{const data=await api('/applications/mine');const box=$('applicationsList');box.replaceChildren();if(!data.length)box.innerHTML='<div class="empty">Откликов пока нет.</div>';data.forEach(a=>{const p=document.createElement('div');p.className='card';const h=document.createElement('h3');h.textContent=a.Vacancy?.title||'Вакансия';const info=document.createElement('p');info.className='meta';info.textContent='Резюме: '+(a.Resume?.profession||'—')+' · Статус: '+a.status;p.append(h,info);if(me.role==='admin'||a.Vacancy?.userId===me.id){const sel=document.createElement('select');['new','viewed','accepted','rejected'].forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;sel.append(o);});sel.value=a.status;sel.onchange=async()=>{try{await api('/applications/'+a.id+'/status',{method:'PATCH',body:JSON.stringify({status:sel.value})});}catch(err){alert(err.message);}};p.append(sel);}box.append(p);});message('applicationsStatus','',true);}catch(err){message('applicationsStatus',err.message);}}
+async function loadAdmin(){if(me?.role!=='admin')return;show('adminView');try{const [v,r]=await Promise.all([api('/vacancies/mine'),api('/resumes')]);$('adminContent').textContent='Вакансий в системе: '+v.length+'. Резюме доступно для просмотра: '+r.length+'.';}catch(err){$('adminContent').textContent=err.message;}}
+nav();loadVacancies();
+</script>
+</body></html>
